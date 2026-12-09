@@ -3164,8 +3164,10 @@ function play(key, o) {
     a._fin = fin; a._tag = o.tag; a.onerror = fin; a.onended = fin;
     if (o.onTime) a.ontimeupdate = () => { if (a.duration) o.onTime(a.currentTime / a.duration); };
     if (o.voice) { VOICES++; setBedVol(); }
-    a.src = src(key); ACTIVE.add(a); if (!PAUSED) a.play().catch(() => {});
+    a.src = src(key); ACTIVE.add(a); if (!PAUSED) a.play().catch(() => { setTimeout(fin, o.voice ? 2500 : 300); });
     if (o.maxMs) setTimeout(() => { a.pause(); fin(); }, o.maxMs);
+    /* watchdog: a clip that never starts (blocked or failed to load) must not freeze the game */
+    setTimeout(() => { if (!done && !PAUSED && a.currentTime === 0) { a.pause(); fin(); } }, 8000);
   });
 }
 function stopAll() { for (const a of Array.from(ACTIVE)) { a.pause(); a._fin && a._fin(); } ACTIVE.clear(); VOICES = 0; setBedVol(); }
