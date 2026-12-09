@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ayah Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Figtree:wght@400;600;700;800&amp;family=Barlow+Condensed:wght@600;700&amp;display=swap">
+<style>
+body{margin:0;background:#050d1f}
+a{color:#f6d27a}a:hover{color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}@keyframes drain{from{width:100%}to{width:0%}}
+@keyframes fall{0%{transform:translateY(-40px) rotate(0);opacity:1}100%{transform:translateY(760px) rotate(540deg);opacity:.3}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(246,210,122,0)}50%{box-shadow:0 0 44px 8px rgba(246,210,122,.55)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes enterL{0%{transform:translateX(-900px)}70%{transform:translateX(20px)}100%{transform:none}}@keyframes enterR{0%{transform:translateX(900px)}70%{transform:translateX(-20px)}100%{transform:none}}
+@keyframes cjump{0%,100%{transform:translateY(0)}50%{transform:translateY(-16%)}}@keyframes cbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2%)}}
+@keyframes cwave{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes cgest{0%,100%{transform:rotate(0)}30%{transform:rotate(-24deg)}60%{transform:rotate(10deg)}}
+@keyframes ctalk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}@keyframes cblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.jump{animation:cjump .55s ease-in-out infinite}.idle{animation:cbob 2.6s ease-in-out infinite}.wave{animation:cwave .35s ease-in-out infinite alternate}.gest{animation:cgest 1.8s ease-in-out infinite}
+.talk{animation:ctalk .18s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}.blink{animation:cblink 4s infinite;transform-box:fill-box;transform-origin:center}
+.spin{animation:spin 50s linear infinite}.pulse{animation:pulse 1.6s ease-in-out infinite}.pop{animation:pop .6s cubic-bezier(.2,.9,.3,1.3) both}.rise{animation:rise .7s ease-out both}
+.drain{animation:drain 10s linear both}.glow{animation:glow 1.5s ease-in-out infinite}.wobble{animation:wobble 1.2s ease-in-out infinite}
+.enterL{animation:enterL .9s cubic-bezier(.2,.9,.3,1.1) both}.enterR{animation:enterR .9s cubic-bezier(.2,.9,.3,1.1) both}
+.cf{position:absolute;top:0;width:10px;height:16px;border-radius:2px;animation:fall 3.4s linear infinite}
+@keyframes cdance{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-6%)}}@keyframes cpump{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}.dance{animation:cdance .7s ease-in-out infinite;transform-origin:50% 100%}.pump{animation:cpump .35s ease-in-out infinite alternate}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}.sway{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes bobw{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.bobw{animation:bobw 2.4s ease-in-out infinite}
+@keyframes march{from{transform:translateX(0)}to{transform:translateX(-160px)}}.march{animation:march 7s linear infinite}@keyframes flyin{0%{transform:translate(520px,-170px)}55%,100%{transform:translate(0,0)}}.flyin{animation:flyin 2.4s ease-out both}
+@keyframes peck{0%,100%{transform:rotate(0)}50%{transform:rotate(30deg)}}.peck{animation:peck .5s ease-in-out infinite;transform-box:fill-box;transform-origin:20% 80%}@keyframes dirt{0%{transform:translate(0,0);opacity:1}100%{transform:translate(34px,-44px);opacity:0}}.dirt{animation:dirt .8s ease-out infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(60px)}}.drift{animation:drift 9s ease-in-out infinite alternate}@keyframes swim{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,8px)}}.swim{animation:swim 6s ease-in-out infinite}
+@keyframes bub{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-120px);opacity:0}}.bubble{animation:bub 3s linear infinite}@keyframes glp{0%,100%{opacity:.35}50%{opacity:1}}.glowp{animation:glp 2s ease-in-out infinite}
+@keyframes floatr{from{transform:translateX(0)}to{transform:translateX(560px)}}.floatr{animation:floatr 7s ease-in-out infinite alternate}@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}.grow{animation:grow 2s ease-out both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes gust{0%{transform:translateX(-80px);opacity:0}30%{opacity:1}100%{transform:translateX(220px);opacity:0}}.gust{animation:gust 1.6s linear infinite}@keyframes lid{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-60px) rotate(-25deg)}}.lid{animation:lid .8s ease-out both}
+button{font-family:inherit;cursor:pointer}
+</style>
+
+<style>
+html,body{margin:0;height:100%;background:#050d1f;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(5,13,31,.94);z-index:50;font-family:Figtree,system-ui,sans-serif;color:#fff;text-align:center}
+#start button{padding:18px 44px;border:0;border-radius:999px;background:#f6d27a;color:#1a1430;font-family:Lalezar,sans-serif;font-size:32px;cursor:pointer}
+#bar{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;gap:8px;font-family:Figtree,system-ui,sans-serif}
+#bar button{padding:8px 14px;border:1px solid #2b4380;border-radius:999px;background:rgba(5,13,31,.85);color:#fff;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar"><button id="bPause">Pause</button><button id="bAuto">Auto-play: on</button><button id="bRestart">Restart</button></div>
+<div id="start">
+<div style="font-family:Lalezar,sans-serif;font-size:72px;color:#f6d27a;line-height:1">AYAH SHOWDOWN</div>
+<div style="font-size:20px;color:#c9d6f2;max-width:640px;line-height:1.5">Full review with the host voice, the storytellers, the nasheed and every sound. It plays the whole game by itself. Use Back and Next at the bottom to jump around.</div>
+<button id="go">Start the review</button>
+<div style="font-size:14px;color:#9fb3dc">Turn your sound on.</div>
+</div>
+<template id="tpl-Main"><div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0a1630; color: #ffffff; font-family: Figtree, system-ui, sans-serif">
+
+<svg class="spin" aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; left: 290px; top: -340px; width: 700px; height: 700px; opacity: 0.09"><rect x="18" y="18" width="64" height="64" fill="none" stroke="#f6d27a" stroke-width="0.6"></rect><rect x="18" y="18" width="64" height="64" fill="none" stroke="#f6d27a" stroke-width="0.6" transform="rotate(45 50 50)"></rect><rect x="30" y="30" width="40" height="40" fill="none" stroke="#3fd6c5" stroke-width="0.6"></rect><rect x="30" y="30" width="40" height="40" fill="none" stroke="#3fd6c5" stroke-width="0.6" transform="rotate(45 50 50)"></rect></svg>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, #f6d27a 0 40px, #0e7c74 40px 80px, #c2185b 80px 120px, #1f5fd1 120px 160px)"></div>
+
+<sc-if value="{{showHeader}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 64px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; background: rgba(5, 13, 31, 0.55); z-index: 2">
+<div style="font-family: Lalezar, sans-serif; font-size: 28px; color: #f6d27a; letter-spacing: 1px">AYAH SHOWDOWN</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<sc-for list="{{pips}}" as="p" hint-placeholder-count="10">
+<button onClick="{{p.go}}" aria-label="Go to question {{p.n}}" style="width: 30px; height: 30px; border-radius: 50%; border: 2px solid {{p.ring}}; background: {{p.bg}}; color: {{p.fg}}; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; padding: 0">{{p.n}}</button>
+</sc-for>
+</div>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 2px; color: #9fb3dc; text-transform: uppercase">{{stepLabel}}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isIntro}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0">
+<div style="position: absolute; left: 0; right: 0; top: 70px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<div class="rise" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 6px; color: #3fd6c5; text-transform: uppercase">Live game show · Quran edition</div>
+<h1 class="pop" style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 120px; line-height: 0.95; color: #f6d27a; text-shadow: 0 6px 0 #a8741a, 0 14px 40px rgba(246, 210, 122, 0.45)">AYAH<br>SHOWDOWN</h1>
+<p class="rise" style="margin: 4px 0 0; font-size: 24px; font-weight: 600; color: #dbe6ff; max-width: 680px; animation-delay: .3s">Ten questions straight from the Quran. Every answer comes with the story behind it.</p>
+<button onClick="{{next}}" class="glow" style="margin-top: 10px; padding: 16px 44px; border: 0; border-radius: 999px; background: #f6d27a; color: #1a1430; font-family: Lalezar, sans-serif; font-size: 32px">Bismillah, let us begin</button>
+</div>
+<div style="position: absolute; left: 30px; bottom: 26px; display: flex; align-items: flex-end; gap: 4px">
+<div class="enterL"><dc-import name="Character" look="ibrahim" pose="wave" expr="happy" size="210" hint-size="126px,210px"></dc-import></div>
+<div class="enterL" style="animation-delay: .2s"><dc-import name="Character" look="hana" pose="cheer" size="160" delay=".1s" hint-size="96px,160px"></dc-import></div>
+<div class="enterL" style="animation-delay: .4s"><dc-import name="Character" look="omar" pose="cheer" size="190" delay=".3s" hint-size="114px,190px"></dc-import></div>
+</div>
+<div style="position: absolute; right: 30px; bottom: 26px; display: flex; align-items: flex-end; gap: 4px">
+<div class="enterR" style="animation-delay: .4s"><dc-import name="Character" look="noor" pose="cheer" size="190" delay=".2s" hint-size="114px,190px"></dc-import></div>
+<div class="enterR" style="animation-delay: .2s"><dc-import name="Character" look="zayd" pose="cheer" size="160" hint-size="96px,160px"></dc-import></div>
+<div class="enterR"><dc-import name="Character" look="nana" pose="wave" expr="happy" size="200" hint-size="120px,200px"></dc-import></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isLobby}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 40px; right: 40px; top: 84px; display: flex; gap: 32px">
+<div class="rise" style="width: 260px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<div style="width: 230px; height: 230px; border-radius: 20px; background: #ffffff; display: flex; align-items: center; justify-content: center; color: #1a1430; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 2px">QR CODE</div>
+<div style="font-family: Lalezar, sans-serif; font-size: 30px; color: #f6d27a">Scan to join</div>
+<div style="font-size: 16px; color: #c9d6f2; line-height: 1.4">Type your name, pick your character, and run onto the big screen.</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #9fb3dc; text-align: left"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3fd6c5" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 8a5 5 0 0 1 0 8"></path></svg>Host says this name out loud</div>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 44px">7 players are in!</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 14px">
+<sc-for list="{{lobby}}" as="p" hint-placeholder-count="7">
+<div class="{{p.enter}}" style="animation-delay: {{p.delay}}; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<dc-import name="Character" look="{{p.look}}" pose="wave" size="{{p.size}}" delay="{{p.delay}}" hint-size="102px,170px"></dc-import>
+<div style="display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: #13254f; font-weight: 800; font-size: 17px">{{p.name}}
+<sc-if value="{{p.known}}" hint-placeholder-val="{{ true }}"><svg aria-label="Spoken by host" role="img" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3fd6c5" stroke-width="2.4"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 8a5 5 0 0 1 0 8"></path></svg></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 4px">
+<div style="flex: 1; padding: 12px 16px; border-radius: 16px; background: rgba(63, 214, 197, 0.12); font-size: 16px; color: #dff7f3; line-height: 1.4"><b style="color: #3fd6c5">Host:</b> {{hostLine}}</div>
+<button onClick="{{next}}" class="pulse" style="padding: 14px 28px; border: 0; border-radius: 999px; background: #f6d27a; color: #1a1430; font-family: Lalezar, sans-serif; font-size: 24px">Start the showdown</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isQ}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 48px; right: 48px; top: 80px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="padding: 6px 14px; border-radius: 999px; background: #1f5fd1; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 2px; text-transform: uppercase">{{q.cat}}</span>
+<div style="flex: 1; height: 12px; border-radius: 999px; background: #1b2c58; overflow: hidden"><div class="drain" style="height: 100%; background: #f6d27a; border-radius: 999px"></div></div>
+<div id="tmr" class="pulse" style="width: 60px; height: 60px; border-radius: 50%; background: #f6d27a; color: #1a1430; display: flex; align-items: center; justify-content: center; font-family: Lalezar, sans-serif; font-size: 30px">{{t}}</div>
+</div>
+<h2 class="rise" style="margin: 0; font-size: 38px; line-height: 1.18; font-weight: 800">{{q.q}}</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+<div class="pop {{o.cls}}" style="animation-delay: {{o.delay}}; min-height: 72px; padding: 10px 18px; border-radius: 18px; background: {{o.bg}}; color: {{o.fg}}; display: flex; align-items: center; gap: 14px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3); filter: {{o.op}}; outline: {{o.ring}}; outline-offset: 3px; transform: scale({{o.scale}})">
+<span style="flex: none; width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center; font-family: Lalezar, sans-serif; font-size: 26px">{{o.letter}}</span>
+<span style="font-size: 21px; font-weight: 700; line-height: 1.25">{{o.text}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 40px; right: 40px; bottom: 58px; display: flex; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; align-items: flex-end; gap: 10px">
+<sc-for list="{{locked}}" as="p" hint-placeholder-count="7">
+<div style="position: relative; display: flex; flex-direction: column; align-items: center; opacity: {{p.op}}">
+<sc-if value="{{p.isLocked}}" hint-placeholder-val="{{ true }}"><span class="pop" style="position: absolute; top: -8px; width: 24px; height: 24px; border-radius: 50%; background: #3fd6c5; color: #0a1630; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px">✓</span></sc-if>
+<dc-import name="Character" look="{{p.look}}" pose="idle" size="{{p.sm}}" delay="{{p.delay}}" hint-size="66px,110px"></dc-import>
+<span style="font-size: 12px; font-weight: 700; color: #c9d6f2">{{p.name}}</span>
+</div>
+</sc-for>
+<span style="margin-left: 8px; margin-bottom: 20px; font-weight: 700; color: #c9d6f2">{{lockedText}}</span>
+</div>
+<div style="display: flex; gap: 10px; margin-bottom: 20px">
+<sc-if value="{{showSkip}}" hint-placeholder-val="{{ true }}"><button onClick="{{skipTimer}}" style="padding: 12px 20px; border: 0; border-radius: 999px; background: #3fd6c5; color: #0a1630; font-weight: 800; font-size: 17px">Everyone answered: skip timer</button></sc-if>
+<button onClick="{{qAction}}" style="padding: 12px 24px; border: 2px solid #f6d27a; border-radius: 999px; background: transparent; color: #f6d27a; font-weight: 800; font-size: 18px">{{qActionLabel}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isR}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 40px; right: 40px; top: 74px; display: flex; align-items: center; gap: 16px">
+<div class="pop" style="padding: 8px 16px; border-radius: 14px; background: {{ans.bg}}; color: {{ans.fg}}; font-weight: 800; font-size: 20px; border: 3px solid #f6d27a">Correct answer {{ans.letter}}: {{ans.text}}</div>
+<div class="rise" style="font-size: 19px; font-weight: 700; color: #dbe6ff">{{rightText}}</div>
+<span style="margin-left: auto; padding: 5px 12px; border-radius: 999px; background: #f6d27a; color: #1a1430; font-weight: 800; font-size: 15px">{{q.ref}}</span>
+</div>
+<div style="position: absolute; left: 40px; top: 124px; width: 1200px; height: 330px; border-radius: 22px; overflow: hidden; background: #13254f">
+<dc-import name="Scene" scene="{{qi}}" stage="{{stage}}" hint-size="1200px,330px"></dc-import>
+<div style="position: absolute; left: 230px; top: 14px; padding: 6px 16px; border-radius: 12px; background: rgba(5, 13, 31, 0.72); font-family: Lalezar, sans-serif; font-size: 26px; color: #f6d27a">{{q.title}}</div>
+</div>
+<div style="position: absolute; left: 34px; bottom: 50px; width: 190px; display: flex; flex-direction: column; align-items: center">
+<dc-import name="Character" look="{{teller.look}}" pose="{{teller.pose}}" expr="{{teller.expr}}" size="{{teller.size}}" hint-size="156px,260px"></dc-import>
+<span style="margin-top: 2px; padding: 3px 12px; border-radius: 999px; background: #13254f; font-size: 12px; font-weight: 800; color: #3fd6c5; letter-spacing: 1px">STORYTELLER</span>
+</div>
+<div style="position: absolute; left: 236px; right: 40px; top: 466px; bottom: 58px; box-sizing: border-box; padding: 14px 22px; border-radius: 22px; background: {{bubble.bg}}; color: {{bubble.fg}}; display: flex; flex-direction: column; gap: 8px">
+<svg aria-hidden="true" width="30" height="34" viewBox="0 0 30 34" style="position: absolute; left: -24px; top: 50px"><path d="M30 0 L0 18 L30 30 Z" fill="{{bubble.bg}}"></path></svg>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 3px; color: {{bubble.label}}; text-transform: uppercase">{{bubble.tag}}</div>
+<p class="rise" style="margin: 0; font-size: 21px; line-height: 1.4; font-weight: 600">{{line}}</p>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 8px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4">
+<button onClick="{{d.go}}" aria-label="Story part {{d.n}}" style="width: {{d.w}}; height: 10px; border: 0; border-radius: 999px; background: {{d.bg}}; padding: 0"></button>
+</sc-for>
+<button onClick="{{nextLine}}" style="margin-left: auto; padding: 5px 16px; border: 0; border-radius: 999px; background: #0a1630; color: #ffffff; font-weight: 700; font-size: 14px">Next line</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isBoard}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 80px; right: 80px; top: 74px; bottom: 56px; display: flex; flex-direction: column">
+<h2 class="pop" style="margin: 0; text-align: center; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 46px; color: #f6d27a">Halftime leaderboard</h2>
+<div style="flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 22px">
+<sc-for list="{{board}}" as="r" hint-placeholder-count="7">
+<div style="width: 130px; display: flex; flex-direction: column; align-items: center">
+<dc-import name="Character" look="{{r.look}}" pose="{{r.pose}}" expr="{{r.expr}}" size="{{r.sm}}" delay="{{r.delay}}" hint-size="72px,120px"></dc-import>
+<div class="rise" style="animation-delay: {{r.delay}}; width: 100%; height: {{r.bar}}; border-radius: 14px 14px 0 0; background: {{r.color}}; display: flex; flex-direction: column; align-items: center; padding-top: 8px; box-sizing: border-box">
+<span style="font-family: Lalezar, sans-serif; font-size: 26px; color: {{r.fg}}">{{r.score}}</span>
+<span style="font-size: 14px; font-weight: 800; color: {{r.fg}}">{{r.name}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isFinal}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; pointer-events: none" aria-hidden="true">
+<i class="cf" style="left: 8%; background: #f6d27a"></i><i class="cf" style="left: 19%; background: #ff6fa1; animation-delay: .7s"></i><i class="cf" style="left: 31%; background: #3fd6c5; animation-delay: 1.4s"></i><i class="cf" style="left: 47%; background: #f6d27a; animation-delay: .3s"></i><i class="cf" style="left: 61%; background: #7da7ff; animation-delay: 1.8s"></i><i class="cf" style="left: 76%; background: #ff6fa1; animation-delay: 1s"></i><i class="cf" style="left: 90%; background: #f6d27a; animation-delay: 2.2s"></i>
+</div>
+<div style="position: absolute; left: 40px; right: 40px; top: 74px; bottom: 56px; display: flex; gap: 30px">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center">
+<h2 class="pop" style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 58px; color: #f6d27a">Our champion!</h2>
+<div style="display: flex; align-items: flex-end; gap: 16px; margin-top: auto">
+<div style="display: flex; flex-direction: column; align-items: center">
+<dc-import name="Character" look="{{second.look}}" pose="cheer" size="{{second.mid}}" delay=".2s" hint-size="96px,160px"></dc-import>
+<div style="width: 170px; height: 110px; border-radius: 14px 14px 0 0; background: #2b4380; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: Lalezar, sans-serif; font-size: 40px; color: #c9d6f2">2</span><b>{{second.name}} · {{second.score}}</b></div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center">
+<svg aria-hidden="true" width="64" height="38" viewBox="0 0 74 44"><path d="M4 40 L10 8 L24 24 L37 2 L50 24 L64 8 L70 40 Z" fill="#f6d27a"></path><circle cx="37" cy="30" r="5" fill="#c2185b"></circle></svg>
+<dc-import name="Character" look="{{first.look}}" pose="cheer" size="{{first.big}}" hint-size="126px,210px"></dc-import>
+<div class="glow" style="width: 200px; height: 160px; border-radius: 14px 14px 0 0; background: #f6d27a; color: #1a1430; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: Lalezar, sans-serif; font-size: 56px">1</span><b style="font-size: 18px">{{first.name}} · {{first.score}}</b></div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center">
+<dc-import name="Character" look="{{third.look}}" pose="cheer" size="{{third.mid}}" delay=".4s" hint-size="96px,160px"></dc-import>
+<div style="width: 170px; height: 80px; border-radius: 14px 14px 0 0; background: #2b4380; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: Lalezar, sans-serif; font-size: 34px; color: #c9d6f2">3</span><b>{{third.name}} · {{third.score}}</b></div>
+</div>
+</div>
+</div>
+<div style="width: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
+<svg role="img" aria-label="Opened gift box with sparkles" width="220" height="220" viewBox="0 0 100 100" style="overflow: visible"><g class="glowp" fill="#f6d27a"><circle cx="20" cy="20" r="3"></circle><circle cx="80" cy="16" r="3"></circle><circle cx="50" cy="6" r="3.5"></circle><circle cx="90" cy="40" r="2.5"></circle><circle cx="10" cy="44" r="2.5"></circle></g><path class="glowp" d="M50 40 L30 0 L42 0 Z M50 40 L58 0 L70 0 Z" fill="#fff3c4" opacity="0.7"></path><rect x="14" y="44" width="72" height="46" rx="4" fill="#c2185b"></rect><rect x="45" y="44" width="10" height="46" fill="#f6d27a"></rect><g class="lid"><rect x="10" y="32" width="80" height="14" rx="3" fill="#e4507f"></rect><rect x="45" y="32" width="10" height="14" fill="#f6d27a"></rect></g></svg>
+<div class="pop" style="padding: 18px 22px; border-radius: 20px; background: #f6d27a; color: #1a1430; font-family: Lalezar, sans-serif; font-size: 30px; line-height: 1.15">The host will give you the gift now!</div>
+<div style="font-size: 17px; font-weight: 700; color: #f6d27a">BarakAllahu feek, {{first.name}}!</div>
+<button onClick="{{next}}" style="padding: 10px 22px; border: 2px solid #f6d27a; border-radius: 999px; background: transparent; color: #f6d27a; font-weight: 800; font-size: 16px">Closing dua</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDua}}" hint-placeholder-val="{{ false }}">
+<div class="glowp" aria-hidden="true" style="position: absolute; left: 340px; top: 60px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(246, 210, 122, 0.22), rgba(246, 210, 122, 0) 65%)"></div>
+<div style="position: absolute; left: 80px; right: 80px; top: 78px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 5px; color: #3fd6c5">CLOSING DUA</div>
+<sc-for list="{{duaLines}}" as="d" hint-placeholder-count="4">
+<div class="rise" style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 23px; font-weight: 700; line-height: 1.35; color: #ffffff">{{d.t}}</span>
+<span style="font-size: 13px; font-weight: 700; color: #9fb3dc">{{d.r}}</span>
+</div>
+</sc-for>
+<sc-if value="{{showAmeen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="font-family: Lalezar, sans-serif; font-size: 44px; color: #f6d27a">Ameen</div></sc-if>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 52px; display: flex; justify-content: center; align-items: flex-end; gap: 14px">
+<sc-for list="{{circle}}" as="p" hint-placeholder-count="7">
+<dc-import name="Character" look="{{p.look}}" pose="dua" expr="happy" size="{{p.sm}}" delay="{{p.delay}}" hint-size="72px,120px"></dc-import>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 999px; background: rgba(5, 13, 31, 0.85); border: 1px solid #2b4380; z-index: 3">
+<button onClick="{{back}}" style="padding: 6px 16px; border: 0; border-radius: 999px; background: #1b2c58; color: #ffffff; font-weight: 700; font-size: 14px">Back</button>
+<span style="font-size: 13px; color: #9fb3dc; font-weight: 700; min-width: 150px; text-align: center">Host remote · {{stepLabel}}</span>
+<button onClick="{{next}}" style="padding: 6px 16px; border: 0; border-radius: 999px; background: #0e7c74; color: #ffffff; font-weight: 700; font-size: 14px">Next</button>
+</div>
+</div></template>
+<template id="tpl-Character"><div class="{{rootClass}}" style="width: {{w}}; height: {{h}}; line-height: 0; animation-delay: {{delay}}">
+<svg viewBox="0 0 120 200" width="100%" height="100%" role="img" aria-label="{{label}}">
+<ellipse cx="60" cy="195" rx="30" ry="4" fill="rgba(0,0,0,0.28)"></ellipse>
+<g display="{{legs}}"><rect x="46" y="168" width="10" height="20" rx="3" fill="#2e2a40"></rect><rect x="64" y="168" width="10" height="20" rx="3" fill="#2e2a40"></rect></g>
+<ellipse cx="50" cy="189" rx="9" ry="5" fill="#2a2230"></ellipse><ellipse cx="70" cy="189" rx="9" ry="5" fill="#2a2230"></ellipse>
+<g display="{{hijab}}"><path d="M29 60 Q29 25 60 25 Q91 25 91 60 L94 106 Q60 116 26 106 Z" fill="{{headColor}}"></path></g>
+<g display="{{shemagh}}"><path d="M31 56 Q31 26 60 26 Q89 26 89 56 L96 102 L78 96 L60 92 L42 96 L24 102 Z" fill="#f4efe4"></path><path d="M28 80 L92 80 M30 90 L90 90 M40 40 L40 98 M80 40 L80 98" stroke="#c0392b" stroke-width="1.6" opacity="0.7"></path></g>
+<path d="M38 94 Q60 85 82 94 L90 {{hem}} Q60 {{hemMid}} 30 {{hem}} Z" fill="{{outfit}}"></path>
+<path d="M60 96 L60 {{hemIn}}" stroke="{{trim}}" stroke-width="2"></path>
+<path d="M50 92 Q60 103 70 92" stroke="{{trim}}" stroke-width="2.4" fill="none"></path>
+<rect x="53" y="76" width="14" height="16" rx="4" fill="{{skin}}"></rect>
+<g display="{{ears}}"><circle cx="36" cy="60" r="4.5" fill="{{skin}}"></circle><circle cx="84" cy="60" r="4.5" fill="{{skin}}"></circle></g>
+<circle cx="60" cy="58" r="{{headR}}" fill="{{skin}}"></circle>
+<g display="{{hair}}"><path d="M36 54 Q38 31 60 31 Q82 31 84 54 Q74 41 60 41 Q46 41 36 54 Z" fill="#2b1d14"></path></g>
+<g display="{{hijab}}"><circle cx="60" cy="58" r="23.5" fill="none" stroke="{{headColor}}" stroke-width="5"></circle><path d="M41 75 Q60 88 79 75 L82 86 Q60 97 38 86 Z" fill="{{headColor}}"></path><path d="M40 44 Q60 30 80 44" stroke="rgba(255,255,255,0.25)" stroke-width="2" fill="none"></path></g>
+<g display="{{beardShort}}"><path d="M37 58 Q38 88 60 90 Q82 88 83 58 L80 58 Q78 79 60 80 Q42 79 40 58 Z" fill="{{beardColor}}"></path></g>
+<g display="{{beardFull}}"><path d="M37 58 Q36 96 60 100 Q84 96 83 58 L80 58 Q78 79 60 80 Q42 79 40 58 Z" fill="{{beardColor}}"></path></g>
+<g display="{{mustache}}"><path d="M51 67 Q60 62 69 67 Q60 69 51 67 Z" fill="{{beardColor}}"></path></g>
+<circle cx="45" cy="66" r="3.5" fill="#ff7b7b" opacity="0.4"></circle><circle cx="75" cy="66" r="3.5" fill="#ff7b7b" opacity="0.4"></circle>
+<g class="blink"><ellipse cx="51" cy="58" rx="2.7" ry="{{eyeRy}}" fill="#1d1a24"></ellipse><ellipse cx="69" cy="58" rx="2.7" ry="{{eyeRy}}" fill="#1d1a24"></ellipse></g>
+<circle cx="52" cy="57" r="0.9" fill="#ffffff"></circle><circle cx="70" cy="57" r="0.9" fill="#ffffff"></circle>
+<path d="{{browL}}" stroke="#2b1d14" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+<path d="{{browR}}" stroke="#2b1d14" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+<g display="{{mSmile}}"><path d="M53 69 Q60 75 67 69" stroke="#7a1f2b" stroke-width="2.4" fill="none" stroke-linecap="round"></path></g>
+<g display="{{mOpen}}"><path d="M51 68 Q60 82 69 68 Z" fill="#7a1f2b"></path><path d="M54 74 Q60 78 66 74" fill="#ff8fa3"></path></g>
+<g display="{{mTalk}}"><ellipse class="talk" cx="60" cy="71" rx="5" ry="4" fill="#7a1f2b"></ellipse></g>
+<g display="{{mO}}"><ellipse cx="60" cy="71" rx="3" ry="3.6" fill="#7a1f2b"></ellipse></g>
+<g display="{{mSad}}"><path d="M53 74 Q60 67 67 74" stroke="#7a1f2b" stroke-width="2.4" fill="none" stroke-linecap="round"></path><path d="M47 62 Q45 68 47 70 Q50 68 47 62 Z" fill="#7fc6ff"></path></g>
+<g display="{{mFlat}}"><path d="M54 71 L66 71" stroke="#7a1f2b" stroke-width="2.4" stroke-linecap="round"></path></g>
+<g display="{{glasses}}"><circle cx="51" cy="58" r="6.2" fill="none" stroke="#1d1a24" stroke-width="1.8"></circle><circle cx="69" cy="58" r="6.2" fill="none" stroke="#1d1a24" stroke-width="1.8"></circle><path d="M57 58 L63 58" stroke="#1d1a24" stroke-width="1.8"></path></g>
+<g display="{{kufi}}"><path d="M36 50 Q37 29 60 29 Q83 29 84 50 Z" fill="{{headColor}}"></path><path d="M36 50 L84 50" stroke="{{trim}}" stroke-width="3"></path><path d="M42 42 L78 42" stroke="{{trim}}" stroke-width="1.2" stroke-dasharray="2 3"></path></g>
+<g display="{{imama}}"><path d="M33 51 Q32 20 60 20 Q88 20 87 51 Q60 42 33 51 Z" fill="{{headColor}}"></path><path d="M36 44 Q60 30 84 42 M38 35 Q60 25 82 33" stroke="rgba(0,0,0,0.18)" stroke-width="2" fill="none"></path><path d="M34 50 Q60 41 86 50" stroke="{{trim}}" stroke-width="3" fill="none"></path></g>
+<g display="{{shemagh}}"><path d="M35 53 Q35 27 60 27 Q85 27 85 53 Q60 41 35 53 Z" fill="#f4efe4"></path><path d="M40 46 L80 46" stroke="#c0392b" stroke-width="1.4" opacity="0.7"></path><ellipse cx="60" cy="34" rx="22" ry="5" fill="none" stroke="#1d1a24" stroke-width="3.2"></ellipse></g>
+<g display="{{cap}}"><path d="M37 47 Q39 28 60 28 Q81 28 83 47 Z" fill="{{headColor}}"></path><path d="M60 44 L93 46 Q91 51 82 50 L60 48 Z" fill="{{headColor}}"></path><circle cx="60" cy="29" r="2.5" fill="{{trim}}"></circle></g>
+<g transform="rotate({{la}} 40 98)"><g class="{{laClass}}" style="transform-origin: 40px 98px"><path d="M40 98 L34 140" stroke="{{outfit}}" stroke-width="12" stroke-linecap="round"></path><circle cx="34" cy="143" r="6.5" fill="{{skin}}"></circle></g></g>
+<g transform="rotate({{ra}} 80 98)"><g class="{{raClass}}" style="transform-origin: 80px 98px"><path d="M80 98 L86 140" stroke="{{outfit}}" stroke-width="12" stroke-linecap="round"></path><circle cx="86" cy="143" r="6.5" fill="{{skin}}"></circle></g></g>
+</svg>
+</div></template>
+<template id="tpl-Scene"><div style="width: 1200px; height: 330px; line-height: 0; font-family: Figtree, system-ui, sans-serif">
+<svg viewBox="0 0 1200 330" width="100%" height="100%" role="img" aria-label="{{label}}">
+<defs>
+<g id="ant"><ellipse cx="8" cy="0" rx="5.5" ry="3.8" fill="#2a1a12"></ellipse><ellipse cx="0" cy="-1" rx="3.5" ry="2.8" fill="#2a1a12"></ellipse><circle cx="-7" cy="-2" r="3" fill="#2a1a12"></circle><path d="M4 1 L7 6 M0 1 L0 6 M-3 1 L-6 6 M-8 -4 L-12 -8" stroke="#2a1a12" stroke-width="1.2"></path></g>
+<g id="star"><circle r="2" fill="#fff6d0"></circle></g>
+</defs>
+
+<g display="{{s0}}">
+<rect width="1200" height="330" fill="#ffe0a8"></rect><rect y="140" width="1200" height="120" fill="#ffc77d"></rect>
+<circle class="glowp" cx="600" cy="250" r="95" fill="#ffb347"></circle>
+<g display="{{d12}}"><path d="M380 252 L520 112 L590 170 L660 120 L820 252 Z" fill="#b77a4a"></path><path d="M520 112 L545 140 L530 138 L515 150 L500 132 Z" fill="#f4e2c4"></path><rect x="905" y="204" width="46" height="46" fill="#1d1a24"></rect><rect x="905" y="214" width="46" height="5" fill="#f6d27a"></rect></g>
+<path d="M0 250 Q300 228 600 250 T1200 250 V330 H0 Z" fill="#9c6b3c"></path>
+<g class="sway"><path d="M245 300 Q232 232 252 180" stroke="#6b4423" stroke-width="16" fill="none" stroke-linecap="round"></path><ellipse cx="250" cy="160" rx="72" ry="50" fill="#2f7d3a"></ellipse><ellipse cx="196" cy="186" rx="46" ry="34" fill="#3a8f45"></ellipse><ellipse cx="304" cy="188" rx="50" ry="34" fill="#3a8f45"></ellipse><g fill="#6b2d5c"><circle cx="220" cy="190" r="9"></circle><circle cx="270" cy="172" r="9"></circle><circle cx="302" cy="202" r="9"></circle><circle cx="246" cy="208" r="9"></circle><circle cx="190" cy="168" r="8"></circle></g></g>
+<g class="sway" style="animation-delay: 1s"><path d="M960 300 Q978 240 950 188" stroke="#7a6a55" stroke-width="14" fill="none" stroke-linecap="round"></path><ellipse cx="952" cy="162" rx="84" ry="40" fill="#8fa66b"></ellipse><ellipse cx="898" cy="188" rx="52" ry="28" fill="#a3b880"></ellipse><ellipse cx="1012" cy="188" rx="56" ry="30" fill="#a3b880"></ellipse><g fill="#3b4a2a"><circle cx="920" cy="170" r="5"></circle><circle cx="975" cy="152" r="5"></circle><circle cx="1000" cy="195" r="5"></circle><circle cx="900" cy="196" r="5"></circle><circle cx="950" cy="182" r="5"></circle></g></g>
+<g display="{{d2}}"><path class="glowp" d="M600 252 L470 20 L540 20 Z M600 252 L660 20 L730 20 Z M600 252 L560 20 L640 20 Z" fill="#fff3c4" opacity="0.6"></path><circle cx="600" cy="192" r="16" fill="#3a2a20"></circle><path d="M582 212 Q600 205 618 212 L627 272 L573 272 Z" fill="#3a2a20"></path></g>
+</g>
+
+<g display="{{s1}}">
+<rect width="1200" height="330" fill="#bfe8ff"></rect>
+<g display="{{d1}}"><ellipse class="drift" cx="980" cy="205" rx="130" ry="26" fill="#e6d7ae"></ellipse><g fill="#8a2b2b"><path d="M900 205 V170 L925 178 L900 186"></path><path d="M960 205 V165 L985 173 L960 181"></path><path d="M1030 205 V172 L1055 180 L1030 188"></path></g><path d="M900 205 V170 M960 205 V165 M1030 205 V172" stroke="#4a3a2a" stroke-width="2"></path></g>
+<path d="M0 220 Q250 190 520 215 T1200 210 V330 H0 Z" fill="#7ccc66"></path><path d="M0 255 Q400 240 800 258 T1200 252 V330 H0 Z" fill="#5aa84a"></path>
+<path d="M410 272 Q470 212 530 272 Z" fill="#a8743f"></path><ellipse cx="470" cy="264" rx="11" ry="5" fill="#3a2410"></ellipse>
+<path d="M150 280 Q200 236 250 280 Z" fill="#a8743f"></path><ellipse cx="200" cy="273" rx="9" ry="4" fill="#3a2410"></ellipse>
+<g class="march"><use href="#ant" x="620" y="290"></use><use href="#ant" x="660" y="293"></use><use href="#ant" x="700" y="289"></use><use href="#ant" x="742" y="292"></use><use href="#ant" x="784" y="290"></use><use href="#ant" x="826" y="293"></use><use href="#ant" x="868" y="289"></use><use href="#ant" x="910" y="292"></use><use href="#ant" x="952" y="290"></use><use href="#ant" x="994" y="293"></use></g>
+<g display="{{d1}}"><ellipse cx="660" cy="250" rx="60" ry="22" fill="#9a9a8e"></ellipse><g transform="translate(660 222) scale(4)"><use href="#ant" x="0" y="0"></use></g><circle class="glowp" cx="700" cy="210" r="22" fill="none" stroke="#ffffff" stroke-width="3"></circle><circle class="glowp" cx="700" cy="210" r="38" fill="none" stroke="#ffffff" stroke-width="2" style="animation-delay: .5s"></circle></g>
+<g display="{{d2}}"><circle class="glowp" cx="1060" cy="70" r="44" fill="#ffd34d"></circle><g fill="#ff6fa1"><circle cx="560" cy="282" r="6"></circle><circle cx="380" cy="286" r="6"></circle><circle cx="300" cy="278" r="5"></circle></g><g fill="#ffd34d"><circle cx="560" cy="282" r="2.5"></circle><circle cx="380" cy="286" r="2.5"></circle><circle cx="300" cy="278" r="2"></circle></g></g>
+</g>
+
+<g display="{{s2}}">
+<rect width="1200" height="330" fill="#f4a36b"></rect><rect width="1200" height="110" fill="#c96b5a"></rect>
+<circle cx="900" cy="235" r="62" fill="#ffcf7a"></circle>
+<path d="M0 252 Q400 238 800 254 T1200 250 V330 H0 Z" fill="#b5834c"></path>
+<g display="{{d01}}"><circle cx="380" cy="206" r="15" fill="#3b2418"></circle><path d="M362 224 Q380 217 398 224 L405 264 L355 264 Z" fill="#3b2418"></path></g>
+<g display="{{d2}}"><circle cx="384" cy="222" r="15" fill="#3b2418"></circle><path d="M360 238 Q384 226 404 240 L410 266 L352 266 Z" fill="#3b2418"></path><path d="M600 264 Q650 240 700 264 Z" fill="#8a6236"></path></g>
+<g display="{{d12}}"><ellipse cx="655" cy="264" rx="24" ry="6" fill="#5a3a20"></ellipse>
+<g class="flyin"><g transform="translate(600 238)"><path d="M-30 4 L-52 -6 L-48 10 Z" fill="#1d1a24"></path><ellipse cx="0" cy="6" rx="28" ry="15" fill="#1d1a24"></ellipse><path d="M-14 0 Q6 -12 20 2 Q4 4 -14 0 Z" fill="#2e2a3a"></path><path d="M-2 20 L-4 28 M8 20 L10 28" stroke="#3a3a3a" stroke-width="2.5"></path><g class="peck"><circle cx="24" cy="-4" r="10" fill="#1d1a24"></circle><path d="M32 -6 L48 0 L32 1 Z" fill="#4a4a4a"></path><circle cx="27" cy="-6" r="1.8" fill="#ffffff"></circle></g></g></g>
+<g display="{{d1}}"><circle class="dirt" cx="652" cy="262" r="3" fill="#7a5530"></circle><circle class="dirt" cx="660" cy="262" r="2.5" fill="#7a5530" style="animation-delay: .3s"></circle><circle class="dirt" cx="646" cy="262" r="2" fill="#7a5530" style="animation-delay: .55s"></circle></g></g>
+</g>
+
+<g display="{{s3}}">
+<rect width="1200" height="330" fill="#0f3d3a"></rect>
+<g fill="none" stroke="#1d5a54" stroke-width="2"><path d="M80 330 V160 Q170 60 260 160 V330"></path><path d="M940 330 V160 Q1030 60 1120 160 V330"></path></g>
+<path d="M440 330 V150 Q600 10 760 150 V330 Z" fill="#1f5c55" stroke="#f6d27a" stroke-width="4"></path><path d="M480 330 V170 Q600 60 720 170 V330 Z" fill="#12403b"></path>
+<path d="M600 30 V110" stroke="#f6d27a" stroke-width="2"></path><circle class="glowp" cx="600" cy="130" r="34" fill="#ffd77a" opacity="0.5"></circle><path d="M588 112 H612 L618 140 Q600 152 582 140 Z" fill="#f6d27a"></path>
+<rect x="540" y="282" width="120" height="40" rx="4" fill="#7a1f3d" stroke="#f6d27a" stroke-width="2"></rect>
+<g display="{{d12}}"><path class="glowp" d="M600 0 L520 290 L680 290 Z" fill="#fff6d0" opacity="0.3"></path></g>
+<g display="{{d2}}" class="glowp"><use href="#star" x="380" y="60"></use><use href="#star" x="820" y="80"></use><use href="#star" x="300" y="140"></use><use href="#star" x="900" y="160"></use><use href="#star" x="420" y="210"></use><use href="#star" x="780" y="230"></use><use href="#star" x="200" y="60"></use><use href="#star" x="1000" y="50"></use></g>
+</g>
+
+<g display="{{s4}}">
+<rect width="1200" height="330" fill="#2a1f4f"></rect>
+<g display="{{d0}}"><path d="M600 120 Q520 100 430 112 V300 Q520 290 600 306 Z" fill="#f4ecd8"></path><path d="M600 120 Q680 100 770 112 V300 Q680 290 600 306 Z" fill="#fbf5e6"></path><path d="M600 120 V306" stroke="#c9b38a" stroke-width="2"></path><g stroke="#8a7a5a" stroke-width="3"><path d="M455 170 H575 M455 192 H575 M455 214 H575 M455 236 H575 M455 258 H575"></path><path d="M625 192 H745 M625 214 H745 M625 236 H745 M625 258 H745"></path></g><rect class="glowp" x="625" y="140" width="120" height="30" rx="6" fill="none" stroke="#c2185b" stroke-width="3" stroke-dasharray="6 5"></rect><text x="685" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#f6d27a">At-Tawbah</text></g>
+<g display="{{d1}}"><path d="M880 280 V200 H1120 V280 Z" fill="#c9a86a"></path><path d="M930 200 Q960 150 990 200 Z M1010 200 Q1040 150 1070 200 Z" fill="#e3c48a"></path><g fill="#8a6a3a"><rect x="900" y="220" width="14" height="60"></rect><rect x="950" y="220" width="14" height="60"></rect><rect x="1040" y="220" width="14" height="60"></rect><rect x="1090" y="220" width="14" height="60"></rect></g><path d="M0 280 H1200 V330 H0 Z" fill="#1d153a"></path>
+<g class="floatr"><g transform="translate(140 120)"><ellipse cx="0" cy="0" rx="26" ry="13" fill="#c77b30"></ellipse><circle cx="24" cy="-6" r="9" fill="#d48a3c"></circle><path d="M32 -6 L56 -2 L32 -3 Z" fill="#3a2a1a"></path><path d="M18 -14 L10 -30 M22 -15 L20 -32 M26 -14 L30 -30" stroke="#d48a3c" stroke-width="4" stroke-linecap="round"></path><path d="M-6 -4 Q-20 -22 -34 -8 Q-18 -4 -6 -4 Z" fill="#1d1a24"></path><path d="M-10 -12 L-26 -14 M-12 -8 L-28 -8" stroke="#ffffff" stroke-width="2"></path><rect x="-14" y="12" width="26" height="16" rx="2" fill="#fbf5e6"></rect><circle cx="-1" cy="20" r="4" fill="#c2185b"></circle></g></g></g>
+<g display="{{d2}}"><rect x="300" y="110" width="600" height="130" rx="20" fill="#f4ecd8"></rect><circle cx="300" cy="175" r="22" fill="#c9b38a"></circle><circle cx="900" cy="175" r="22" fill="#c9b38a"></circle><text class="glowp" x="600" y="196" text-anchor="middle" font-size="64" font-weight="800" fill="#a8741a">Bismillah</text><text x="600" y="290" text-anchor="middle" font-size="26" font-weight="700" fill="#f6d27a">114 surahs · 114 Bismillahs</text></g>
+</g>
+
+<g display="{{s5}}">
+<rect width="1200" height="330" fill="#0b1230"></rect>
+<g display="{{d01}}" class="glowp"><use href="#star" x="120" y="30"></use><use href="#star" x="380" y="60"></use><use href="#star" x="700" y="25"></use><use href="#star" x="1040" y="55"></use><use href="#star" x="900" y="20"></use></g>
+<g display="{{d01}}"><circle cx="1080" cy="50" r="22" fill="#f4ecd8"></circle><circle cx="1090" cy="44" r="20" fill="#0b1230"></circle></g>
+<g display="{{d2}}"><rect width="1200" height="120" fill="#ffb36b"></rect><circle cx="1000" cy="118" r="50" fill="#ffd77a"></circle></g>
+<rect y="118" width="1200" height="212" fill="#0d2a52"></rect><rect y="198" width="1200" height="132" fill="#0a1f40"></rect><rect y="262" width="1200" height="68" fill="#061430"></rect>
+<g display="{{d01}}"><g class="swim"><path d="M380 230 Q420 160 560 170 Q700 178 760 220 Q700 280 540 282 Q420 280 380 230 Z" fill="#2c4f7c"></path><path d="M420 250 Q540 290 720 240 Q640 282 520 280 Q450 276 420 250 Z" fill="#6f93bf"></path><path d="M760 220 L830 180 Q815 220 840 262 Z" fill="#2c4f7c"></path><circle cx="440" cy="214" r="5" fill="#0b1230"></circle><path d="M560 250 Q590 270 620 255" stroke="#1d3a60" stroke-width="5" fill="none"></path>
+<g display="{{d1}}"><circle class="glowp" cx="580" cy="222" r="30" fill="#ffe28a"></circle><circle class="bubble" cx="500" cy="160" r="5" fill="#9fc4ff"></circle><circle class="bubble" cx="520" cy="160" r="4" fill="#9fc4ff" style="animation-delay: 1s"></circle><circle class="bubble" cx="490" cy="160" r="3" fill="#9fc4ff" style="animation-delay: 2s"></circle></g></g></g>
+<g display="{{d2}}"><path d="M700 330 Q820 250 1200 240 V330 Z" fill="#e3c48a"></path><g class="grow"><path d="M900 285 Q930 250 980 252 Q1030 240 1060 260" stroke="#2f8a3a" stroke-width="5" fill="none"></path><ellipse cx="930" cy="258" rx="26" ry="16" fill="#4caf50"></ellipse><ellipse cx="985" cy="240" rx="30" ry="18" fill="#58c05c"></ellipse><ellipse cx="1040" cy="250" rx="26" ry="16" fill="#4caf50"></ellipse></g></g>
+</g>
+
+<g display="{{s6}}">
+<rect width="1200" height="330" fill="#9fd8ff"></rect>
+<g fill="#e8c98a"><rect x="880" y="110" width="250" height="130"></rect><path d="M860 110 L900 70 L940 110 Z M1070 110 L1110 70 L1150 110 Z"></path></g><g fill="#c9a86a"><rect x="900" y="140" width="16" height="100"></rect><rect x="950" y="140" width="16" height="100"></rect><rect x="1000" y="140" width="16" height="100"></rect><rect x="1050" y="140" width="16" height="100"></rect><rect x="1100" y="140" width="16" height="100"></rect></g>
+<path d="M0 230 H1200 V330 H0 Z" fill="#d9b77a"></path><rect y="244" width="1200" height="50" fill="#2f7fbf"></rect><path class="drift" d="M40 262 Q60 256 80 262 M240 272 Q260 266 280 272 M480 260 Q500 254 520 260 M760 274 Q780 268 800 274" stroke="#9fd0ff" stroke-width="3" fill="none"></path>
+<g stroke="#3f8a3a" stroke-width="4"><path d="M60 250 V180 M75 250 V170 M90 250 V190 M110 250 V176"></path></g>
+<g display="{{d01}}"><circle cx="190" cy="186" r="16" fill="#3b2418"></circle><path d="M168 200 Q190 176 212 200 L220 246 L160 246 Z" fill="#3b2418"></path></g>
+<g display="{{d0}}" class="bobw"><g transform="translate(300 246)"><rect x="-26" y="-18" width="52" height="24" rx="4" fill="#8a5a2a"></rect><rect x="-26" y="-24" width="52" height="8" rx="3" fill="#a8743f"></rect><rect x="-3" y="-22" width="6" height="26" fill="#f6d27a"></rect></g></g>
+<g display="{{d1}}" class="bobw"><g transform="translate(720 246)"><rect x="-26" y="-18" width="52" height="24" rx="4" fill="#8a5a2a"></rect><rect x="-26" y="-24" width="52" height="8" rx="3" fill="#a8743f"></rect><rect x="-3" y="-22" width="6" height="26" fill="#f6d27a"></rect></g></g>
+<g display="{{d2}}"><circle class="glowp" cx="600" cy="185" r="60" fill="#fff3c4" opacity="0.6"></circle><circle cx="600" cy="170" r="16" fill="#3b2418"></circle><path d="M578 184 Q600 160 622 184 L630 232 L570 232 Z" fill="#3b2418"></path><ellipse cx="600" cy="205" rx="16" ry="10" fill="#f4ecd8"></ellipse></g>
+</g>
+
+<g display="{{s7}}">
+<rect width="1200" height="330" fill="#1a1438"></rect>
+<path d="M480 330 V160 Q600 40 720 160 V330 Z" fill="#2a2155" stroke="#f6d27a" stroke-width="3"></path><path d="M600 50 V120" stroke="#f6d27a" stroke-width="2"></path><circle class="glowp" cx="600" cy="138" r="30" fill="#ffd77a" opacity="0.5"></circle><path d="M590 122 H610 L615 146 Q600 156 585 146 Z" fill="#f6d27a"></path>
+<rect x="545" y="286" width="110" height="36" rx="4" fill="#0e7c74" stroke="#f6d27a" stroke-width="2"></rect>
+<g display="{{d0}}"><circle class="glowp" cx="600" cy="270" r="40" fill="#fff6d0" opacity="0.25"></circle></g>
+<g display="{{d1}}"><g fill="#f4ecd8"><circle cx="200" cy="80" r="24"></circle><circle cx="380" cy="70" r="24"></circle><circle cx="820" cy="70" r="24"></circle></g><g fill="#1a1438"><circle cx="210" cy="72" r="22"></circle><circle cx="390" cy="62" r="22"></circle><circle cx="830" cy="62" r="22"></circle></g><g font-size="22" font-weight="800" fill="#f6d27a" text-anchor="middle"><text x="200" y="130">1</text><text x="380" y="120">2</text><text x="820" y="120">3</text></g><g transform="translate(990 120)"><path d="M-50 -30 H50 V20 H-10 L-30 40 V20 H-50 Z" fill="#f4ecd8"></path><path d="M-30 -10 L30 10" stroke="#c2185b" stroke-width="6"></path></g></g>
+<g display="{{d2}}"><circle class="glowp" cx="180" cy="90" r="34" fill="#ffb347"></circle><circle cx="1020" cy="90" r="28" fill="#f4ecd8"></circle><circle cx="1032" cy="82" r="26" fill="#1a1438"></circle><g class="glowp" fill="#f6d27a"><circle cx="300" cy="200" r="6"></circle><circle cx="330" cy="180" r="6"></circle><circle cx="360" cy="172" r="6"></circle><circle cx="390" cy="180" r="6"></circle><circle cx="420" cy="200" r="6"></circle><circle cx="780" cy="200" r="6"></circle><circle cx="810" cy="180" r="6"></circle><circle cx="840" cy="172" r="6"></circle><circle cx="870" cy="180" r="6"></circle><circle cx="900" cy="200" r="6"></circle></g></g>
+</g>
+
+<g display="{{s8}}">
+<rect width="1200" height="330" fill="#2b2b3d"></rect>
+<path d="M0 30 Q200 50 420 20" stroke="#5a4a3a" stroke-width="10" fill="none"></path>
+<g display="{{d0}}" stroke="#d9d9e6" stroke-width="1.6" fill="none"><path d="M300 150 L300 30 M300 150 L420 40 M300 150 L460 150 M300 150 L410 270 M300 150 L300 300 M300 150 L180 270 M300 150 L140 150 M300 150 L190 40"></path><path d="M300 110 L330 120 L340 150 L330 180 L300 190 L270 180 L260 150 L270 120 Z"></path><path d="M300 70 L360 90 L380 150 L360 210 L300 230 L240 210 L220 150 L240 90 Z"></path><path d="M300 40 L400 60 L430 150 L395 250 L300 280 L205 250 L170 150 L200 60 Z"></path></g>
+<g display="{{d0}}" class="bobw"><path d="M300 30 V140" stroke="#d9d9e6" stroke-width="1"></path><ellipse cx="300" cy="150" rx="10" ry="12" fill="#1d1a24"></ellipse><path d="M290 146 L274 136 M290 152 L272 156 M310 146 L326 136 M310 152 L328 156" stroke="#1d1a24" stroke-width="2"></path></g>
+<g display="{{d12}}" stroke="#d9d9e6" stroke-width="1.6" fill="none"><path d="M300 150 L300 30 M300 150 L420 40 M300 150 L410 270 M300 150 L190 40"></path><path d="M300 110 L330 120 L340 150 M270 180 L260 150 L270 120 Z"></path><path d="M300 70 L360 90 L380 150 M240 210 L220 150 L240 90"></path><path d="M300 150 Q250 220 230 300 M300 150 Q350 230 380 300"></path></g>
+<g display="{{d1}}" stroke="#9fb3dc" stroke-width="4" stroke-linecap="round"><path class="gust" d="M40 120 H220"></path><path class="gust" d="M20 180 H200" style="animation-delay: .4s"></path><path class="gust" d="M60 240 H240" style="animation-delay: .8s"></path></g>
+<g display="{{d2}}"><path class="glowp" d="M900 260 L760 0 L860 0 Z M900 260 L940 0 L1040 0 Z" fill="#fff3c4" opacity="0.4"></path><path d="M780 330 Q900 240 1020 330 Z" fill="#6b5a7a"></path><path d="M840 270 Q900 180 960 270 Z" fill="#f4ecd8"></path><rect x="836" y="270" width="128" height="26" fill="#e8dcc0"></rect><rect x="980" y="200" width="16" height="96" fill="#e8dcc0"></rect><path d="M976 200 L988 180 L1000 200 Z" fill="#f6d27a"></path><circle cx="900" cy="176" r="5" fill="#f6d27a"></circle></g>
+</g>
+
+<g display="{{s9}}">
+<rect width="1200" height="330" fill="#0e1630"></rect>
+<g class="glowp"><use href="#star" x="100" y="40"></use><use href="#star" x="260" y="80"></use><use href="#star" x="1000" y="40"></use><use href="#star" x="1120" y="110"></use><use href="#star" x="900" y="70"></use><use href="#star" x="180" y="140"></use></g>
+<path d="M200 330 L460 60 Q600 20 740 60 L1000 330 Z" fill="#3a3550"></path>
+<path d="M450 300 V200 Q600 100 750 200 V300 Z" fill="#120f1c"></path>
+<g fill="#2a2540"><rect x="490" y="260" width="70" height="24" rx="12"></rect><rect x="575" y="262" width="70" height="22" rx="11"></rect><rect x="655" y="258" width="70" height="26" rx="13"></rect></g>
+<path d="M0 300 H1200 V330 H0 Z" fill="#2a2540"></path>
+<g display="{{d2}}"><circle class="glowp" cx="600" cy="290" r="80" fill="#ffd77a" opacity="0.35"></circle></g>
+<g class="idle">
+<path d="M690 286 Q722 272 718 252" stroke="#a8743f" stroke-width="7" fill="none" stroke-linecap="round"></path>
+<path d="M626 294 Q596 298 560 300" stroke="#b07a46" stroke-width="11" fill="none" stroke-linecap="round"></path>
+<ellipse cx="553" cy="301" rx="10" ry="6" fill="#b07a46"></ellipse>
+<ellipse cx="682" cy="297" rx="20" ry="11" fill="#b07a46"></ellipse>
+<ellipse cx="648" cy="288" rx="50" ry="19" fill="#c8925a"></ellipse>
+<ellipse cx="652" cy="296" rx="34" ry="8" fill="#d9a870"></ellipse>
+<path d="M632 296 Q600 304 566 309" stroke="#c8925a" stroke-width="12" fill="none" stroke-linecap="round"></path>
+<ellipse cx="558" cy="310" rx="11" ry="6.5" fill="#d9a870"></ellipse>
+<path d="M553 307 L552 313 M558 306 L558 314 M563 307 L564 313" stroke="#a8743f" stroke-width="1.2"></path>
+<ellipse cx="612" cy="280" rx="16" ry="15" fill="#c8925a"></ellipse>
+<circle cx="592" cy="266" r="18" fill="#c8925a"></circle>
+<ellipse cx="574" cy="275" rx="14" ry="9" fill="#d9a870"></ellipse>
+<circle cx="561" cy="273" r="3.5" fill="#2a1a12"></circle>
+<path d="M582 264 Q587 261 592 264" stroke="#2a1a12" stroke-width="2" fill="none"></path>
+<path d="M596 250 Q614 252 612 280 Q602 278 598 260 Z" fill="#8a5a32"></path>
+</g>
+<g display="{{d1}}" font-weight="800" font-size="24" text-anchor="middle"><g transform="translate(250 150)"><rect x="-80" y="-24" width="160" height="40" rx="20" fill="#f6d27a"></rect><text y="4" fill="#1a1430">3 + their dog</text></g><g transform="translate(250 205)"><rect x="-80" y="-24" width="160" height="40" rx="20" fill="#f6d27a"></rect><text y="4" fill="#1a1430">5 + their dog</text></g><g transform="translate(950 150)"><rect x="-80" y="-24" width="160" height="40" rx="20" fill="#f6d27a"></rect><text y="4" fill="#1a1430">7 + their dog</text></g></g>
+</g>
+</svg>
+</div></template>
+<script>
+const REMOTE = {};
+class DCLogic { constructor(props) { this.props = props || {}; this.state = {}; } setState(o) { Object.assign(this.state, o); if (this.__after) this.__after(o); if (this.__rerender) this.__rerender(); } forceUpdate() { if (this.__rerender) this.__rerender(); } }
+const MAINMOD = (function () {
+
+const Q = [
+ {cat:'Warm-up', q:'Surah At-Tin opens with Allah swearing by two fruits. Which two?', o:['Dates and grapes','The fig and the olive','Pomegranates and dates','Grapes and olives'], a:1, ref:'Quran 95:1-4', title:'The fig and the olive', story:'Allah swears by the fig, the olive, Mount Sinai and this secure city, Makkah. Then comes the point of all four oaths: We have certainly created the human being in the best of stature.', lesson:'Before Allah tells you your worth, He swears by blessed things. You were made in the best form, so live up to it.'},
+ {cat:'Creatures of the Quran', q:'Which tiny creature made Prophet Sulayman smile?', o:['A bee','An ant','A hoopoe bird','A spider'], a:1, ref:'Quran 27:18-19', title:'One ant, and a king who smiled', story:'Sulayman and his army reached a valley of ants. One ant called out: O ants, enter your homes so Sulayman and his soldiers do not crush you while they do not perceive. She warned her people, and she even excused the army. Sulayman smiled, and his very next words were a dua: My Lord, enable me to be grateful for Your favor.', lesson:'A king with an army heard an ant and answered with gratitude. A whole surah, An-Naml, is named after her.'},
+ {cat:'The first story', q:'Allah sent a bird to show a son of Adam how to bury his brother. Which bird?', o:['A hoopoe','A dove','A crow','An eagle'], a:2, ref:'Quran 5:31', title:'The crow that taught a man', story:'After the first killing in human history, the killer did not know what to do with his brother. Allah sent a crow, scratching the ground, to show him how to cover the body. He cried: Woe to me! Am I unable to be like this crow? And he became one of the regretful.', lesson:'Pride kept him from doing right until a crow showed him. Allah can teach you through the smallest teacher.'},
+ {cat:'People of the Quran', q:'Only one woman is mentioned by name in the entire Quran. Who is she?', o:['Hawwa','Asiya','Maryam','Khadijah'], a:2, ref:'Quran 3:42, Surah 19', title:'Maryam, chosen above the women of the worlds', story:'Maryam, the mother of Isa, is the only woman named in the Quran, and a whole surah carries her name: Surah Maryam, chapter 19. The angels told her: O Maryam, Allah has chosen you, purified you, and chosen you above the women of the worlds.', lesson:'Her devotion was private, in a prayer room no one saw. Today her name is recited in every corner of the world.'},
+ {cat:'Bismillah', q:'Which surah is the only one that does NOT begin with Bismillah?', o:['Al-Fatihah','Al-Ikhlas','At-Tawbah','An-Nas'], a:2, ref:'Surah 9 and Quran 27:30', title:'At-Tawbah, and the missing Bismillah', story:'Surah At-Tawbah, chapter 9, opens without Bismillah. Yet the count still comes out even. Bismillah appears twice in Surah An-Naml: once at its start, and once inside the letter Prophet Sulayman sent to the Queen of Sheba. 114 surahs, 114 Bismillahs.', lesson:'Even a letter to a queen began with the name of Allah. Start your own work the same way.'},
+ {cat:'Duas of the Prophets', q:'Inside the belly of the whale, what did Prophet Yunus call out?', o:['My Lord, increase me in knowledge','There is no god but You, glory be to You, I was among the wrongdoers','Allah is sufficient for us, and He is the best Disposer of affairs','Our Lord, give us good in this world and good in the Hereafter'], a:1, ref:'Quran 21:87-88, 37:143-144', title:'A dua from three darknesses', story:'Yunus called out from the darkness: there is no god but You, glory be to You, I was among the wrongdoers. Allah says: So We responded to him and saved him from distress, and thus do We save the believers. And had he not been of those who glorify Allah, he would have remained in its belly until the Day they are resurrected.', lesson:'Listen to the last line: thus do We save the believers. That promise is for you too.'},
+ {cat:'Mothers of the Quran', q:'To save baby Musa from Pharaoh, where was his mother inspired to put him?', o:['In a cave in the mountains','In a chest cast into the river','With a shepherd in Madyan','At the gate of the palace'], a:1, ref:'Quran 28:7, 20:39, 28:12-13', title:'Let go, and do not grieve', story:'Allah inspired her: nurse him, and when you fear for him, cast him into the river, and do not fear and do not grieve, We will return him to you. The river carried him into Pharaoh\'s own house. Baby Musa refused every nurse, until his sister offered a family to care for him, and he was returned to his mother so her eye would be comforted.', lesson:'She let go of what she loved most. Allah kept His promise, and Musa grew up in the house of the very man hunting him.'},
+ {cat:'Duas of the Prophets', q:'Prophet Zakariya asked for a sign that he would have a son. What was the sign?', o:['A star appeared over his house','He could not speak to people for three days','His staff turned green','Rain fell in the desert'], a:1, ref:'Quran 3:41, 19:3-10', title:'Silent for people, never for Allah', story:'Zakariya was old and his wife could not have children, so he called on his Lord in a private call. Allah gave him the news of a son named Yahya, a name given to no one before. His sign: he would not speak to people for three days except by gestures, and he was told to remember his Lord much and glorify Him evening and morning.', lesson:'His tongue was stopped for people, not for Allah. Some silences are meant to be filled with dhikr.'},
+ {cat:'Creatures of the Quran', q:'The Quran says the weakest of all houses belongs to which creature?', o:['The bee','The ant','The spider','The bird'], a:2, ref:'Quran 29:41', title:'The house of the spider', story:'The example of those who take protectors other than Allah is like the spider that takes a house. And indeed, the weakest of houses is the house of the spider, if only they knew. This surah is named after her: Al-Ankabut, The Spider.', lesson:'A web looks clever and complex, yet it shelters no one. Ask yourself what you lean on besides Allah.'},
+ {cat:'Final question', q:'How many times is the word "dog" mentioned in the Quran?', o:['1 time','3 times','5 times','7 times'], a:2, ref:'Quran 18:18, 18:22, 7:176', title:'The dog Allah counted every time', story:'Four of the five are in Surah Al-Kahf. The dog of the People of the Cave lay stretching his forelegs at the entrance. When people argued over the number of sleepers, every guess ended with him: three, the fourth their dog; five, the sixth their dog; seven, the eighth their dog. Nobody knows their names, yet he is counted every time. The fifth mention, in Surah Al-Araf, is a warning about a man who was given Allah\'s signs and turned away.', lesson:'Ibn Kathir says the blessing of those young men reached their dog. If good company raised a dog, look at who you sit with.'}
+];
+const P = [
+ {name:'Name 1', look:'yusuf', color:'#e9e2d0', fg:'#1a1430', known:true},
+ {name:'Name 2', look:'sara', color:'#c2185b', fg:'#ffffff', known:true},
+ {name:'Name 3', look:'idris', color:'#12804a', fg:'#ffffff', known:true},
+ {name:'Name 4', look:'noor', color:'#0e7c74', fg:'#ffffff', known:true},
+ {name:'Guest 1', look:'hamza', color:'#8a5a12', fg:'#ffffff', known:false},
+ {name:'Guest 2', look:'huda', color:'#6a3fd8', fg:'#ffffff', known:false},
+ {name:'Guest 3', look:'zayd', color:'#f3a712', fg:'#1a1430', known:false}
+];
+const RIGHT = [[0,1,2,3,4,5,6],[0,1,2,4,5,6],[0,2,3,4,6],[0,1,2,3,5,6],[1,3,5,6],[0,1,2,4,6],[0,2,3,4],[1,2,3,4,5,6],[0,1,3,6],[0,2,5]];
+const DUA = [['Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.','Quran 2:201'],['Our Lord, accept this from us. You are the All-Hearing, the All-Knowing.','Quran 2:127'],['My Lord, increase us in knowledge.','From Quran 20:114'],['O Allah, bless everyone in this gathering, make the Quran the light of our hearts, and gather us together in Jannatul Firdaus.','A dua for this gathering']];
+const COL = [{bg:'#0e7c74',fg:'#ffffff'},{bg:'#f3a712',fg:'#1a1430'},{bg:'#c2185b',fg:'#ffffff'},{bg:'#1f5fd1',fg:'#ffffff'}];
+const TELL = [{pose:'talk',expr:'talk'},{pose:'open',expr:'talkwow'},{pose:'point',expr:'talkserious'},{pose:'talk',expr:'talkwow'},{pose:'open',expr:'talk'}];
+const STEPS = ['intro','lobby'];
+for (let i = 0; i < 10; i++) { STEPS.push('q' + i); STEPS.push('r' + i); if (i === 4) STEPS.push('board'); }
+STEPS.push('final'); STEPS.push('dua');
+function chunks(story) {
+  const parts = story.match(/[^.!?]+[.!?]+/g) || [story];
+  const out = []; let cur = '';
+  parts.forEach((x) => { x = x.trim(); if (cur && (cur + ' ' + x).length > 150) { out.push(cur); cur = x; } else { cur = cur ? cur + ' ' + x : x; } });
+  if (cur) out.push(cur);
+  return out;
+}
+function scores(upto) {
+  return P.map((p, pi) => {
+    let t = 0;
+    for (let i = 0; i <= upto; i++) { if (RIGHT[i].indexOf(pi) >= 0) t += 100 + 10 * ((pi * 3 + i) % 6); }
+    return Object.assign({}, p, { score: t });
+  }).sort((a, b) => b.score - a.score);
+}
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { s: 0, t: 10, gift: false, k: 0, tick: 0, dk: 1, rv: false }; }
+  componentDidMount() {
+    this.iv = setInterval(() => {
+      const st = STEPS[this.state.s];
+      if (st[0] === 'q' && !this.state.rv) { if (this.state.t > 1) this.setState({ t: this.state.t - 1 }); else this.setState({ t: 0, rv: true }); }
+      if (st === 'dua') {
+        if (this.state.tick >= 5 && this.state.dk < 4) this.setState({ dk: this.state.dk + 1, tick: 0 });
+        else this.setState({ tick: this.state.tick + 1 });
+      }
+      if (st[0] === 'r') {
+        const n = chunks(Q[parseInt(st.slice(1), 10)].story).length;
+        if (this.state.tick >= 6 && this.state.k < n) this.setState({ k: this.state.k + 1, tick: 0 });
+        else this.setState({ tick: this.state.tick + 1 });
+      }
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+  go(n) { n = Math.max(0, Math.min(STEPS.length - 1, n)); this.setState({ s: n, t: 10, gift: false, k: 0, tick: 0, dk: 1, rv: false }); }
+  renderVals() {
+    const st = STEPS[this.state.s];
+    const isQ = st[0] === 'q', isR = st[0] === 'r';
+    const qi = (isQ || isR) ? parseInt(st.slice(1), 10) : 0;
+    const q = Q[qi];
+    const right = RIGHT[qi];
+    const stage = (this.state.k === 0) ? 0 : (this.state.k >= chunks(q.story).length ? 2 : 1);
+    const rv = isQ && this.state.rv;
+    const opts = q.o.map((text, i) => ({ text, letter: 'ABCD'[i], bg: rv && i !== q.a ? '#1b2a4f' : COL[i].bg, fg: rv && i !== q.a ? '#6f80a8' : COL[i].fg, delay: (0.1 + i * 0.12) + 's', op: rv && i !== q.a ? 'none' : 'none', ring: rv && i === q.a ? '5px solid #f6d27a' : 'none', scale: rv && i === q.a ? '1.04' : '1', cls: rv && i === q.a ? 'glow' : '' }));
+    const ch = chunks(q.story);
+    const k = Math.min(this.state.k, ch.length);
+    const isLesson = k >= ch.length;
+    const tl = TELL[k % TELL.length];
+    const pips = Q.map((x, i) => {
+      const cur = (isQ || isR) && i === qi;
+      const done = (isQ || isR) ? i < qi : (st === 'board' ? i < 5 : (st === 'final' || st === 'dua'));
+      return { n: i + 1, go: () => this.go(STEPS.indexOf('q' + i)), bg: cur ? '#f6d27a' : (done ? '#0e7c74' : '#13254f'), fg: cur ? '#1a1430' : '#ffffff', ring: cur ? '#ffffff' : '#2b4380' };
+    });
+    let stepLabel = 'Opening';
+    if (st === 'lobby') stepLabel = 'Lobby';
+    else if (isQ) stepLabel = 'Question ' + (qi + 1) + ' of 10';
+    else if (isR) stepLabel = 'Answer ' + (qi + 1) + ' of 10';
+    else if (st === 'board') stepLabel = 'Halftime';
+    else if (st === 'final') stepLabel = 'Champion';
+    else if (st === 'dua') stepLabel = 'Closing dua';
+    const lobby = P.map((p, i) => Object.assign({}, p, { delay: (i * 0.25) + 's', size: 170, enter: i % 2 ? 'enterR' : 'enterL' }));
+    const locked = P.map((p, i) => Object.assign({}, p, { sm: 110, delay: (i * 0.3) + 's', isLocked: i < right.length, op: i < right.length ? '1' : '0.4' }));
+    const half = scores(4), max = half[0].score || 1;
+    const board = half.map((r, i) => Object.assign({}, r, { sm: 120, pose: i === 0 ? 'dance' : (i >= half.length - 2 ? 'slump' : 'wave'), expr: i === 0 ? 'cheer' : (i >= half.length - 2 ? 'sad' : 'happy'), delay: (i * 0.12) + 's', bar: Math.round(70 + 230 * r.score / max) + 'px' }));
+    const fin = scores(9).map((r) => Object.assign({}, r, { mid: 160, big: 210 }));
+    return {
+      showHeader: st !== 'intro', isIntro: st === 'intro', isLobby: st === 'lobby', isQ, isR,
+      isBoard: st === 'board', isFinal: st === 'final', isDua: st === 'dua', qi, stage,
+      duaLines: DUA.slice(0, this.state.dk).map((d) => ({ t: d[0], r: d[1] })),
+      showAmeen: this.state.dk >= 4 && this.state.tick >= 3 || this.state.dk > 4,
+      circle: P.map((p, i) => Object.assign({}, p, { sm: 120, delay: (i * 0.2) + 's' })),
+      q, opts, pips, stepLabel, t: this.state.t, lobby, locked, board,
+      ans: opts[q.a],
+      teller: { look: qi % 2 ? 'aunty' : 'uncle', size: 260, pose: isLesson ? 'open' : tl.pose, expr: isLesson ? 'happy' : tl.expr },
+      line: isLesson ? q.lesson : ch[k],
+      bubble: isLesson ? { bg: '#f6d27a', fg: '#1a1430', label: '#7a3e00', tag: 'The lesson' } : { bg: '#fff8e6', fg: '#1a1430', label: '#0e7c74', tag: 'The story behind it' },
+      dots: ch.concat(['lesson']).map((x, i) => ({ n: i + 1, w: i === k ? '34px' : '10px', bg: i === k ? '#c2185b' : (i < k ? '#0e7c74' : '#c9c1a8'), go: () => this.setState({ k: i, tick: 0 }) })),
+      nextLine: () => this.setState({ k: Math.min(ch.length, this.state.k + 1), tick: 0 }),
+      first: fin[0], second: fin[1], third: fin[2],
+      showSkip: isQ && !this.state.rv, qActionLabel: this.state.rv ? 'Tell the story' : 'Reveal the answer',
+      skipTimer: () => { if (this.__skip) this.__skip(); else this.setState({ t: 0, rv: true }); },
+      qAction: () => { if (this.state.rv) this.go(this.state.s + 1); else this.setState({ t: 0, rv: true }); },
+      lockedText: right.length + ' of 7 locked in',
+      rightText: right.length + ' of 7 got it right',
+      hostLine: 'Welcome, Name 1! Welcome, Name 2! Welcome, Name 3 and Name 4! And a warm welcome to our guests. Grab your phones, the showdown starts now!',
+      next: () => this.go(this.state.s + 1),
+      back: () => this.go(this.state.s - 1)
+    };
+  }
+}
+
+return { Component, STEPS, Q, chunks };
+})();
+const CHARMOD = (function () {
+
+const LOOKS = {
+ yusuf:{n:'Yusuf',skin:'#e8b98f',outfit:'#f4f1ea',trim:'#c9a24a',head:'kufi',hc:'#ffffff',beard:'short',bc:'#2b1d14'},
+ omar:{n:'Omar',skin:'#c68e63',outfit:'#2f6fdb',trim:'#f6d27a',head:'kufi',hc:'#1d2b4f',beard:'none'},
+ ibrahim:{n:'Ibrahim',skin:'#f0c7a0',outfit:'#0e7c74',trim:'#f6d27a',head:'imama',hc:'#ffffff',beard:'full',bc:'#d9d9d9',glasses:true},
+ hamza:{n:'Hamza',skin:'#b07850',outfit:'#8a5a12',trim:'#f6d27a',head:'shemagh',hc:'#f4efe4',beard:'full',bc:'#1d1410'},
+ zayd:{n:'Zayd',skin:'#8d5a3b',outfit:'#c2185b',trim:'#ffffff',head:'cap',hc:'#f3a712',beard:'none'},
+ idris:{n:'Idris',skin:'#5c3a24',outfit:'#f3a712',trim:'#7a3e00',head:'kufi',hc:'#12804a',beard:'short',bc:'#1d1410'},
+ bilal:{n:'Bilal',skin:'#6b4228',outfit:'#3d2b7a',trim:'#f6d27a',head:'kufi',hc:'#ffffff',beard:'full',bc:'#1d1410'},
+ salman:{n:'Salman',skin:'#d9a57a',outfit:'#e9e2d0',trim:'#8a5a12',head:'kufi',hc:'#9aa3b5',beard:'short',bc:'#4a3020',glasses:true},
+ sara:{n:'Sara',skin:'#e8b98f',outfit:'#1f2b5c',trim:'#f6d27a',head:'hijab',hc:'#c2185b',female:true},
+ noor:{n:'Noor',skin:'#c68e63',outfit:'#0b3d3a',trim:'#3fd6c5',head:'hijab',hc:'#0e7c74',female:true},
+ huda:{n:'Huda',skin:'#8d5a3b',outfit:'#2a1f4f',trim:'#f6d27a',head:'hijab',hc:'#6a3fd8',female:true,glasses:true},
+ amina:{n:'Amina',skin:'#f0c7a0',outfit:'#7a3e00',trim:'#f6d27a',head:'hijab',hc:'#f3a712',female:true},
+ layla:{n:'Layla',skin:'#b07850',outfit:'#e4e9f5',trim:'#1f5fd1',head:'hijab',hc:'#1f5fd1',female:true},
+ nana:{n:'Nana',skin:'#e0b08a',outfit:'#4a5a6a',trim:'#f6d27a',head:'hijab',hc:'#f4f1ea',female:true,glasses:true},
+ hana:{n:'Hana',skin:'#d9a57a',outfit:'#ffd166',trim:'#c2185b',head:'hijab',hc:'#ff6fa1',female:true},
+ zara:{n:'Zara',skin:'#6b4228',outfit:'#1d1a24',trim:'#f6d27a',head:'hijab',hc:'#2a2633',female:true},
+ uncle:{n:'Storyteller',skin:'#d9a57a',outfit:'#0b5d3b',trim:'#f6d27a',head:'imama',hc:'#f4efe4',beard:'full',bc:'#bdbdbd'},
+ aunty:{n:'Storyteller',skin:'#c68e63',outfit:'#3b1d2e',trim:'#f6d27a',head:'hijab',hc:'#7a1f3d',female:true,glasses:true}
+};
+const POSES = {
+ idle:{la:5,ra:-5,lc:'',rc:''}, cheer:{la:150,ra:-150,lc:'wave',rc:'wave'}, wave:{la:5,ra:-150,lc:'',rc:'wave'},
+ talk:{la:12,ra:-70,lc:'',rc:'gest'}, dance:{la:140,ra:-40,lc:'pump',rc:'pump'}, dua:{la:38,ra:-38,lc:'',rc:''}, slump:{la:2,ra:-2,lc:'',rc:''}, open:{la:55,ra:-55,lc:'gest',rc:'gest'}, point:{la:10,ra:-135,lc:'',rc:'gest'}
+};
+class Component extends DCLogic {
+  renderVals() {
+    const L = LOOKS[this.props.look] || LOOKS.yusuf;
+    const P = POSES[this.props.pose] || POSES.idle;
+    const e = this.props.expr ?? (this.props.pose === 'cheer' ? 'cheer' : 'happy');
+    const s = this.props.size ?? 200;
+    const show = (b) => b ? 'inline' : 'none';
+    const up = (e === 'cheer' || e === 'wonder' || e === 'talkwow') ? -4 : 0;
+    const serious = e === 'serious' || e === 'talkserious';
+    const sad = e === 'sad';
+    return {
+      w: Math.round(s * 0.6) + 'px', h: s + 'px', delay: this.props.delay ?? '0s', label: L.n + ' avatar',
+      rootClass: this.props.pose === 'cheer' ? 'jump' : (this.props.pose === 'dance' ? 'dance' : (this.props.pose === 'slump' ? '' : 'idle')),
+      skin: L.skin, outfit: L.outfit, trim: L.trim, headColor: L.hc, beardColor: L.bc || '#2b1d14',
+      hem: L.female ? 186 : 174, hemMid: L.female ? 192 : 180, hemIn: L.female ? 184 : 172,
+      legs: show(!L.female), hijab: show(L.head === 'hijab'), shemagh: show(L.head === 'shemagh'),
+      kufi: show(L.head === 'kufi'), imama: show(L.head === 'imama'), cap: show(L.head === 'cap'),
+      ears: show(L.head !== 'hijab' && L.head !== 'shemagh'), hair: show(L.head === 'cap' || L.head === 'kufi'),
+      headR: L.head === 'hijab' ? 21.5 : 24,
+      beardShort: show(L.beard === 'short'), beardFull: show(L.beard === 'full'), mustache: show(L.beard === 'short' || L.beard === 'full'),
+      glasses: show(!!L.glasses), eyeRy: e === 'wonder' ? 3.6 : 3,
+      browL: sad ? 'M46 50 L56 46' : serious ? 'M46 48 L56 51' : 'M46 ' + (50 + up) + ' Q51 ' + (47 + up) + ' 56 ' + (50 + up),
+      browR: sad ? 'M64 46 L74 50' : serious ? 'M64 51 L74 48' : 'M64 ' + (50 + up) + ' Q69 ' + (47 + up) + ' 74 ' + (50 + up),
+      mSmile: show(e === 'happy'), mOpen: show(e === 'cheer'), mTalk: show(e === 'talk' || e === 'talkwow' || e === 'talkserious'), mO: show(e === 'wonder'), mFlat: show(e === 'serious'), mSad: show(sad),
+      la: P.la, ra: P.ra, laClass: P.lc, raClass: P.rc
+    };
+  }
+}
+
+return { Component };
+})();
+const SCENEMOD = (function () {
+
+const LABELS = ['A fig tree and an olive tree at sunrise','Ants marching in a green valley','A crow digging the ground at dusk','A prayer niche lit by a hanging lamp','An open book, a bird carrying a letter, and the word Bismillah','A whale in the dark sea, then a shore at dawn','A chest floating on the river toward a palace','A prayer niche at night, three moons, and prayer beads','A spider web torn by the wind, then a mosque in sunlight','A dog stretched at the entrance of a cave at night'];
+class Component extends DCLogic {
+  renderVals() {
+    const sc = Number(this.props.scene ?? 0);
+    const st = Number(this.props.stage ?? 0);
+    const show = (b) => b ? 'inline' : 'none';
+    const v = { label: LABELS[sc] || LABELS[0], d0: show(st === 0), d1: show(st === 1), d2: show(st === 2), d12: show(st >= 1), d01: show(st <= 1) };
+    for (let i = 0; i < 10; i++) v['s' + i] = show(sc === i);
+    return v;
+  }
+}
+
+return { Component };
+})();
+const COMPS = { Main: MAINMOD.Component, Character: CHARMOD.Component, Scene: SCENEMOD.Component };
+const WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+function lookup(scopes, path) {
+  path = path.trim();
+  if (path === 'true') return true; if (path === 'false') return false;
+  if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+  const ps = path.split('.');
+  for (let i = scopes.length - 1; i >= 0; i--) {
+    const sc = scopes[i];
+    if (sc && Object.prototype.hasOwnProperty.call(sc, ps[0])) { let v = sc[ps[0]]; for (let j = 1; j < ps.length; j++) v = v == null ? undefined : v[ps[j]]; return v; }
+  }
+  return undefined;
+}
+function interp(str, scopes) { return str.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, p) => { const v = lookup(scopes, p); return v == null ? '' : String(v); }); }
+function renderNodes(nodes, scopes, out) { for (const n of Array.from(nodes)) renderNode(n, scopes, out); }
+function renderNode(n, scopes, out) {
+  if (n.nodeType === 3) { out.appendChild(document.createTextNode(interp(n.nodeValue, scopes))); return; }
+  if (n.nodeType !== 1) return;
+  const tag = n.localName;
+  if (tag === 'sc-if') { const m = WHOLE.exec(n.getAttribute('value') || ''); if (m && lookup(scopes, m[1])) renderNodes(n.childNodes, scopes, out); return; }
+  if (tag === 'sc-for') { const m = WHOLE.exec(n.getAttribute('list') || ''); const list = (m && lookup(scopes, m[1])) || []; const as = n.getAttribute('as'); list.forEach((it, i) => renderNodes(n.childNodes, scopes.concat([{ [as]: it, $index: i }]), out)); return; }
+  if (tag === 'dc-import') {
+    const props = {}; let name = '';
+    for (const a of Array.from(n.attributes)) {
+      if (a.name === 'name') { name = a.value; continue; }
+      if (a.name.indexOf('hint-') === 0) continue;
+      const key = a.name.replace(/-([a-z])/g, (x, c) => c.toUpperCase());
+      const m = WHOLE.exec(a.value); props[key] = m ? lookup(scopes, m[1]) : interp(a.value, scopes);
+    }
+    out.appendChild(renderComp(name, props)); return;
+  }
+  const ns = n.namespaceURI;
+  const el = ns && ns !== 'http://www.w3.org/1999/xhtml' ? document.createElementNS(ns, n.localName) : document.createElement(n.localName);
+  for (const a of Array.from(n.attributes)) {
+    const m = WHOLE.exec(a.value);
+    if (a.name.indexOf('on') === 0 && m) { const fn = lookup(scopes, m[1]); if (typeof fn === 'function') { let ev = a.name.slice(2).toLowerCase(); if (ev === 'change') ev = 'input'; el.addEventListener(ev, fn); } continue; }
+    const v = m ? lookup(scopes, m[1]) : interp(a.value, scopes);
+    if (v == null || v === false) continue;
+    if (a.name === 'value' && 'value' in el) el.value = String(v);
+    el.setAttribute(a.name, String(v));
+  }
+  renderNodes(n.childNodes, scopes, el);
+  out.appendChild(el);
+}
+function renderComp(name, props) {
+  const C = COMPS[name]; const inst = new C(props); inst.props = props;
+  const frag = document.createDocumentFragment();
+  renderNodes(document.getElementById('tpl-' + name).content.childNodes, [inst.renderVals()], frag);
+  return frag;
+}
+const stage = document.getElementById('stage');
+const main = new MAINMOD.Component({});
+main.__rerender = () => { const f = document.createDocumentFragment(); renderNodes(document.getElementById('tpl-Main').content.childNodes, [main.renderVals()], f); stage.replaceChildren(f); };
+function fit() { const s = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transform = 'scale(' + s + ') translate(-50%,-50%)'; stage.style.left = (innerWidth - 1280 * s) / 2 + 'px'; stage.style.top = (innerHeight - 720 * s) / 2 + 'px'; stage.style.transform = 'scale(' + s + ')'; }
+addEventListener('resize', fit); fit();
+
+/* ---------- audio director ---------- */
+const ACTIVE = new Set(); let BED = null, BEDKEY = '', BEDVOL = 0.22, VOICES = 0, PAUSED = false, AUTO = true, TOK = 0;
+function src(key) { return 'audio/' + key + '.mp3'; }
+function setBedVol() { if (BED) BED.volume = VOICES > 0 ? BEDVOL * 0.35 : BEDVOL; }
+function bed(key, vol) {
+  if (BEDKEY === key && BED) { BEDVOL = vol; setBedVol(); return; }
+  if (BED) { BED.pause(); BED = null; } BEDKEY = key; BEDVOL = vol; if (!key) return;
+  const a = new Audio(); a.loop = true; let tried = false;
+  a.onerror = () => { if (!tried && REMOTE[key]) { tried = true; a.src = REMOTE[key]; a.play().catch(() => {}); } };
+  a.src = src(key); BED = a; setBedVol(); if (!PAUSED) a.play().catch(() => {});
+}
+function play(key, o) {
+  o = o || {};
+  return new Promise((res) => {
+    const a = new Audio(); a.volume = o.vol == null ? 1 : o.vol; let tried = false, done = false;
+    const fin = () => { if (done) return; done = true; ACTIVE.delete(a); if (o.voice) { VOICES = Math.max(0, VOICES - 1); setBedVol(); } res(); };
+    a._fin = fin; a._tag = o.tag;
+    a.onerror = () => { if (!tried && REMOTE[key]) { tried = true; a.src = REMOTE[key]; a.play().catch(() => {}); } else fin(); };
+    a.onended = fin;
+    if (o.onTime) a.ontimeupdate = () => { if (a.duration) o.onTime(a.currentTime / a.duration); };
+    if (o.voice) { VOICES++; setBedVol(); }
+    a.src = src(key); ACTIVE.add(a); if (!PAUSED) a.play().catch(() => {});
+    if (o.maxMs) setTimeout(() => { a.pause(); fin(); }, o.maxMs);
+  });
+}
+function stopAll() { for (const a of Array.from(ACTIVE)) { a.pause(); a._fin && a._fin(); } ACTIVE.clear(); VOICES = 0; setBedVol(); }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitPaused() { while (PAUSED) await wait(200); }
+function live(t) { return t === TOK; }
+function advance(t) { if (live(t) && AUTO) main.go(main.state.s + 1); }
+const STEPS = MAINMOD.STEPS, Q = MAINMOD.Q;
+let SKIP = false, COUNTING = false;
+main.__skip = () => { if (COUNTING) SKIP = true; };
+main.__after = (o) => { if (o.rv === true && COUNTING) SKIP = true; };
+function stopTag(tag) { for (const a of Array.from(ACTIVE)) if (a._tag === tag) { a.pause(); a._fin && a._fin(); } }
+async function runStep() {
+  const t = ++TOK; stopAll(); SKIP = false; COUNTING = false;
+  const st = STEPS[main.state.s];
+  const qn = st[0] === 'q' || st[0] === 'r' ? parseInt(st.slice(1), 10) + 1 : 0;
+  if (st === 'intro') { bed('nasheed', 0.3); await play('opening', { voice: 1 }); if (!live(t)) return; await wait(1500); return advance(t); }
+  if (st === 'lobby') {
+    bed('nasheed', 0.3);
+    for (let i = 0; i < 7; i++) setTimeout(() => { if (live(t)) play('s_join', { vol: 0.5 }); }, 300 + i * 250);
+    await play('lobby', { voice: 1 }); if (!live(t)) return; await wait(500);
+    await play('rules', { voice: 1 }); if (!live(t)) return; await wait(1000); return advance(t);
+  }
+  if (st[0] === 'q') {
+    bed('nasheed', 0.14); SKIP = false;
+    if (qn === 10) await play('s_gong', { vol: 0.6, maxMs: 2500 });
+    play('s_countdown', { vol: 0.5, maxMs: 2500 });
+    await play('q' + qn, { voice: 1 }); if (!live(t)) return;
+    COUNTING = true; play('t10', { voice: 1 }); play('s_tick10', { vol: 0.4, tag: 'tick' });
+    if (qn === 10) play('s_heart', { vol: 0.45, tag: 'tick' });
+    for (let s = 10; s >= 1; s--) {
+      main.state.t = s; const el = document.getElementById('tmr'); if (el) el.textContent = s;
+      for (let j = 0; j < 10 && !SKIP; j++) { await wait(100); if (!live(t)) return; }
+      await waitPaused(); if (!live(t)) return; if (SKIP) break;
+    }
+    COUNTING = false; main.state.t = 0; const el0 = document.getElementById('tmr'); if (el0) el0.textContent = 0; stopTag('tick');
+    if (SKIP) await play('allin', { voice: 1 }); else { play('s_timeup', { vol: 0.6 }); await play('tup', { voice: 1 }); }
+    if (!live(t)) return;
+    await play('s_drumroll', { vol: 0.6, maxMs: 1800 }); if (!live(t)) return;
+    main.setState({ rv: true }); play('daf', { vol: 0.9 }); play('s_bell', { vol: 0.4 });
+    await play('a' + qn, { voice: 1 }); if (!live(t)) return; await wait(1800); return advance(t);
+  }
+  if (st[0] === 'r') {
+    bed('nasheed', 0.06);
+    play('chime', { vol: 0.6 }); await wait(900); if (!live(t)) return;
+    const q = Q[qn - 1]; const ch = MAINMOD.chunks(q.story);
+    const segs = ['Let me tell you the story behind it.'].concat(ch, [q.lesson]);
+    const total = segs.reduce((a, b) => a + b.length, 0); const cuts = []; let acc = 0; segs.forEach((x) => { acc += x.length; cuts.push(acc / total); });
+    await play('s' + qn, { voice: 1, onTime: (f) => { let p = cuts.findIndex((c) => f < c); if (p < 0) p = segs.length - 1; const k = Math.max(0, Math.min(ch.length, p - 1)); if (k !== main.state.k && live(t)) main.setState({ k }); } });
+    if (!live(t)) return; if (main.state.k !== ch.length) main.setState({ k: ch.length });
+    await wait(2200); return advance(t);
+  }
+  if (st === 'board') { bed('nasheed', 0.3); play('s_applause', { vol: 0.6 }); play('s_coins', { vol: 0.5 }); await play('half', { voice: 1 }); if (!live(t)) return; await wait(1200); return advance(t); }
+  if (st === 'final') {
+    bed('nasheed', 0.3); play('s_confetti', { vol: 0.6 }); play('s_applause', { vol: 0.5 });
+    await play('champ', { voice: 1 }); if (!live(t)) return; await wait(800); if (!live(t)) return;
+    play('sparkle', { vol: 0.8 }); await play('gift', { voice: 1 }); if (!live(t)) return; await wait(1500); return advance(t);
+  }
+  if (st === 'dua') {
+    bed('hum', 0.35);
+    for (let i = 1; i <= 4; i++) { main.setState({ dk: i }); await wait(700); if (!live(t)) return; await play('d' + i, { voice: 1 }); if (!live(t)) return; }
+    await wait(800); main.setState({ dk: 5 });
+  }
+}
+const origGo = main.go.bind(main);
+main.go = (n) => { origGo(n); runStep(); };
+document.getElementById('go').onclick = () => { document.getElementById('start').style.display = 'none'; main.state = Object.assign(main.state, { s: 0 }); main.__rerender(); runStep(); };
+document.getElementById('bPause').onclick = (e) => {
+  PAUSED = !PAUSED; e.target.textContent = PAUSED ? 'Resume' : 'Pause';
+  for (const a of ACTIVE) PAUSED ? a.pause() : a.play().catch(() => {});
+  if (BED) PAUSED ? BED.pause() : BED.play().catch(() => {});
+};
+document.getElementById('bAuto').onclick = (e) => { AUTO = !AUTO; e.target.textContent = 'Auto-play: ' + (AUTO ? 'on' : 'off'); };
+document.getElementById('bRestart').onclick = () => main.go(0);
+main.__rerender();
+</script>
+</body>
+</html>
